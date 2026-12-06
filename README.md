@@ -1,43 +1,43 @@
 # Unpaywall
 
-Find a legitimate open-access copy of a research paper by title. Type a title. Get verified PDF links. If no free copy verifies, the page still shows every link it found, labelled unverified, plus the corresponding author’s contact details from public metadata and an example email asking for a copy.
+Find an open-access copy of a research paper. Type in the papers title and get verified PDF links pulled from public open-access databases.
 
-![Search in progress](screenshots/main-progress.png)
+If no free copy is found, a placeholder email is shown containing the author’s contact details asking for a copy.
 
-![Results with verified PDF links](screenshots/results.png)
+~75% success rate on finding free copies of papers
 
-![Email fallback with example email and unverified links](screenshots/email-example.png)
+<a href="https://kn0tzer.work.gd/unpaywall">
+  <img src="/screenshots/main-progress.png" align="center" height="500">
+</a>
+
+<a href="https://kn0tzer.work.gd/unpaywall">
+  <img src="/screenshots/results.png" align="center" height="500">
+</a>
+
+<a href="https://kn0tzer.work.gd/unpaywall">
+  <img src="/screenshots/email-example.png" align="center" height="500">
+</a>
 
 ## How it works
 
-- The paper is identified across Crossref, OpenAlex, Semantic Scholar, and CORE title indexes, scored symmetrically so a long title that merely contains your short title cannot win by containment.
-- Candidate copies come from those indexes plus Europe PMC, arXiv, OpenAIRE, Unpaywall, DOAJ, and Fatcat/Internet Archive Scholar. A ResearchGate search link for the exact title is included too, because it often surfaces an author-uploaded full text that no index exposes as a direct link. BASE joins in when its API key is configured.
-- Every PDF link is verified by fetching its first bytes and checking for the PDF signature. Nothing is labelled a PDF until the bytes check out, and a further content check drops PDFs whose text never mentions the paper (blank forms and other papers’ files turn up attached to real records). Links that cannot be verified stay visible and labelled unverified — except proven-dead ones (404/410 responses, and 400 machine-only links), which are dropped instead of shown.
-- Links behind bot walls get one more try through an optional server-side Cloudflare solver (FlareSolverr), after which the PDF bytes are verified again.
-- Closed papers fall back to author contacts from Crossref, ORCID, and Europe PMC metadata, plus addresses parsed from readable copies. Addresses a source publishes as metadata are shown as verified; guessed or parsed ones are labelled unverified and never appear as the confirmed address in the example email. The UI always offers a search link as a backstop.
+1. The paper is identified by scoring the title against Crossref, OpenAlex, Semantic Scholar, and CORE indexes
+2. Databases are searched for free copies: Crossref, OpenAlex, Semantic Scholar, CORE, Europe PMC, arXiv, BASE (Free API key required), OpenAIRE, Unpaywall, DOAJ, ResearchGate, and Fatcat
+3. Every link is verified by fetching the link and verifying it seems correct (Doesn't 404, contains the paper title, etc.)
+4. Links that get 403's get retried through a Cloudflare solver (FlareSolverr)
+5. Papers with no open-access copy search for the authors email using metadata from Crossref, ORCID, and Europe PMC, and PDF/DOI metadata.
+6. If no author email is found, it guesses it from organization email patterns, and shows a search button which autofills the authors name and organization into Google for AI Overview to try finding their email (surprisingly works like 95% of the time)
 
 ## Run it
 
 ```
 cd server
 npm install
-# optional: copy .env.example to .env and fill in keys you have
 npm start
 ```
+Then open http://localhost:3000
 
-Open http://localhost:3000 and search a title.
-
-## Configuration
-
-All optional, set in the environment or `server/.env`:
+Optional configuration, set in the environment or `server/.env`:
 
 - `PORT` (default 3000)
-- `UNPAYWALL_EMAIL` contact address for upstream API polite pools. Use a real monitored inbox.
-- `SEMANTIC_SCHOLAR_API_KEY`, `CORE_API_KEY`, `BASE_API_KEY` raise upstream rate limits
-- `FLARESOLVERR_URL` base URL of a FlareSolverr instance, if you run one on the same docker network
-
-## Layout
-
-- `index.html`, `script.js`, `style.css`, `fonts/` — static frontend, no build step
-- `server/server.js` — minimal Express wiring
-- `server/unpaywall.js` — the finder: title matching, candidate gathering, verification, rescue, and author contact assembly
+- `SEMANTIC_SCHOLAR_API_KEY`, `CORE_API_KEY`, `BASE_API_KEY` higher rate limits for some databases
+- `FLARESOLVERR_URL` base URL of a FlareSolverr instance to bypass Cloudflare captchas
