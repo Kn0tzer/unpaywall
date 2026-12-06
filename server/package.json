@@ -1,0 +1,18 @@
+{
+  "name": "unpaywall",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Find legitimate open-access copies of research papers by title, or draft an email to the author when none is found.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "express-rate-limit": "^7.5.0",
+    "pdf-parse": "^1.1.1"
+  }
+}
